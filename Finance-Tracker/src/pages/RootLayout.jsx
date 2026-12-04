@@ -1,11 +1,14 @@
 import { Outlet } from 'react-router-dom';
+import { FinanceProvider } from '../context/FinanceContext';
+import MainNavigation from '../components/MainNavigation';
 
 export default function RootLayout() {
   return (
-    <div className="">
+    <FinanceProvider>
+      <MainNavigation />
       <main>
         <Outlet />
       </main>
-    </div>
+    </FinanceProvider>
   );
 }

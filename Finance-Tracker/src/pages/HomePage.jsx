@@ -1,116 +1,39 @@
-import { useFinanceData } from '../hooks/useFinanceData';
+import { Link } from 'react-router-dom';
+import { useFinance } from '../context/FinanceContext';
+import { categoryRows, formatMoney } from '../utils/finance-utils';
+import SummaryBar from '../components/SummaryBar';
+import DataGate from '../components/DataGate';
 
 export default function HomePage() {
-  const {
-    incomes,
-    categories,
-    expenses,
-    totals,
-    loading,
-    addItem,
-    updateItem,
-    deleteItem,
-  } = useFinanceData();
-
-  if (loading) return <p>loading...</p>;
+  const { categories, expenses, totals, loading, error } = useFinance();
+  const rows = categoryRows(categories, expenses);
 
   return (
-    <div>
+    <DataGate loading={loading} error={error}>
+      <h1>Dashboard</h1>
+      <SummaryBar totals={totals} />
+
+      <h2>Overview</h2>
+      {rows.length === 0 ? (
+        <p>
+          No categories yet. <Link to="/budget">Set up your budget</Link> to get started.
+        </p>
+      ) : (
+        <ul>
+          {rows.map((row) => (
+            <li key={row.id}>
+              <label htmlFor={`progress-${row.id}`}>{row.name}</label>{' '}
+              <progress id={`progress-${row.id}`} value={row.spent} max={row.allocated || 1} />{' '}
+              {formatMoney(row.spent)} / {formatMoney(row.allocated)}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <p>
-        Income: ${totals.totalIncome} | Spent: ${totals.totalSpent} | Remaining: $
-        {totals.remaining} | Saved: {totals.percentSaved}%
+        <Link to="/expenses">Add an expense</Link> | <Link to="/income">Add income</Link> |{' '}
+        <Link to="/budget">Edit budget</Link>
       </p>
-
-      <button
-        onClick={() =>
-          addItem('incomes', {
-            type: 'Paycheck',
-            source: 'Matt',
-            date: '12/01',
-            amount: 2000,
-          })
-        }
-      >
-        Add Income
-      </button>
-
-      {incomes.map((income) => (
-        <div key={income.id}>
-          {income.type} - ${income.amount}
-          <button
-            onClick={() =>
-              updateItem('incomes', income.id, {
-                amount: Number(income.amount) + 100,
-              })
-            }
-          >
-            +$100
-          </button>
-          <button onClick={() => deleteItem('incomes', income.id)}>X</button>
-        </div>
-      ))}
-
-      <button
-        onClick={() =>
-          addItem('categories', {
-            name: 'Fuel',
-            allocated: 160,
-          })
-        }
-      >
-        Add Category
-      </button>
-
-      {categories.map((category) => (
-        <div key={category.id}>
-          {category.name} - ${category.allocated}
-          <button
-            onClick={() =>
-              updateItem('categories', category.id, {
-                allocated: Number(category.allocated) + 100,
-              })
-            }
-          >
-            +$100
-          </button>
-          <button onClick={() => deleteItem('categories', category.id)}>X</button>
-        </div>
-      ))}
-
-      <button
-        disabled={!categories.length}
-        onClick={() =>
-          addItem('expenses', {
-            categoryId: categories[2].id,
-            amount: 60,
-            date: '12/01',
-          })
-        }
-      >
-        Add Expense
-      </button>
-
-      {expenses.map((expense) => {
-        const categoryName =
-          categories.find((category) => category.id === expense.categoryId)?.name ||
-          'Unknown';
-
-        return (
-          <div key={expense.id}>
-            {categoryName} - ${expense.amount}
-            <button
-              onClick={() =>
-                updateItem('expenses', expense.id, {
-                  amount: Number(expense.amount) + 10,
-                })
-              }
-            >
-              +$10
-            </button>
-            <button onClick={() => deleteItem('expenses', expense.id)}>X</button>
-          </div>
-        );
-      })}
-    </div>
+    </DataGate>
   );
 }

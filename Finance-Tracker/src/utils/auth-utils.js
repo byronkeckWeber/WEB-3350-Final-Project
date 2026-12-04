@@ -31,7 +31,7 @@ export function checkAuthLoader() {
   const token = getAuthToken();
 
   if (!token || token === 'EXPIRED') {
-    return redirect('/auth?mode=login');
+    return redirect('/auth');
   }
 
   return null;

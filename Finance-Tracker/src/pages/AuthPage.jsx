@@ -1,11 +1,4 @@
-import {
-  Form,
-  Link,
-  redirect,
-  useActionData,
-  useSearchParams,
-  useNavigation,
-} from 'react-router-dom';
+import { Form, redirect, useActionData, useNavigation } from 'react-router-dom';
 
 // set up a firebase project
 const API_KEY = 'AIzaSyCrXliL3vFPDGrj7K3MiQIRVFhDua3w64U';
@@ -13,66 +6,54 @@ const API_KEY = 'AIzaSyCrXliL3vFPDGrj7K3MiQIRVFhDua3w64U';
 export default function AuthPage() {
   const data = useActionData();
   const navigation = useNavigation();
-  const [searchParams] = useSearchParams();
 
-  const isLogin = searchParams.get('mode') !== 'signup';
   const isSubmitting = navigation.state === 'submitting';
+  const submittingMode = navigation.formData?.get('mode');
 
   return (
-    <>
-      <section>
-        <h1>{isLogin ? 'Log in' : 'Create account'}</h1>
+    <section>
+      <h1>Family Financial Planner</h1>
 
-        {data?.error && <p role="alert">{data.error}</p>}
+      {data?.error && <p role="alert">{data.error}</p>}
 
-        <Form method="post">
-          <div>
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm text-muted">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              minLength={6}
-            />
-          </div>
-
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Submitting...' : isLogin ? 'Log in' : 'Sign up'}
-          </button>
-        </Form>
+      <Form method="post">
+        <div>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+          />
+        </div>
 
         <div>
-          {isLogin ? (
-            <Link to="?mode=signup">Sign up</Link>
-          ) : (
-            <Link to="?mode=login">Log in</Link>
-          )}
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            minLength={6}
+          />
         </div>
-      </section>
-    </>
+
+        <button type="submit" name="mode" value="login" disabled={isSubmitting}>
+          {isSubmitting && submittingMode === 'login' ? 'Logging in...' : 'Log in'}
+        </button>
+        <button type="submit" name="mode" value="signup" disabled={isSubmitting}>
+          {isSubmitting && submittingMode === 'signup' ? 'Signing up...' : 'Sign up'}
+        </button>
+      </Form>
+    </section>
   );
 }
 
 export async function action({ request }) {
-  const searchParams = new URL(request.url).searchParams;
-  const mode =
-    searchParams.get('mode') === 'signup' ? 'signUp' : 'signInWithPassword';
-
   const data = await request.formData();
+  const mode = data.get('mode') === 'signup' ? 'signUp' : 'signInWithPassword';
+
   const authData = {
     email: data.get('email'),
     password: data.get('password'),
@@ -103,7 +84,7 @@ export async function action({ request }) {
   }
 
   if (!response.ok) {
-    throw new Response(JSON.stringify({ message: 'Could no authenticate user.' }), {
+    throw new Response(JSON.stringify({ message: 'Could not authenticate user.' }), {
       status: 500,
     });
   }
