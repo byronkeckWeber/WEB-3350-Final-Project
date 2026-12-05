@@ -1,91 +1,536 @@
+/* ==========================================================================
+   Family Financial Planner - global styles
+
+   Everything is styled through plain HTML elements and ARIA roles, so no
+   class names are needed in the components:
+
+     header / nav / nav a.active   top bar (React Router adds .active to the current link)
+     main, h1, h2, p, a            page layout and text
+     table, th, td, tfoot          expense / income / budget tables
+     table[aria-label='Summary']   the income / spent / remaining summary bar
+     ul > li > progress            category progress rows on the dashboard
+     dl, dt, dd                    detail pages
+     form, label, input, select    forms (also inside the modal)
+     [role='dialog']               add / edit modal (backdrop + panel)
+     [role='alert'] / [role='status']   error and loading messages
+     #root > section               login page (a section on its own)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Design tokens
+   -------------------------------------------------------------------------- */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --bg: #f3f6f4;
+  --surface: #ffffff;
+  --text: #1c2b33;
+  --text-muted: #5f6f78;
+  --border: #d9e2dd;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --primary: #0f766e;
+  --primary-dark: #0b5a54;
+  --primary-soft: #e3f2ef;
+  --nav-bg: #12332f;
+  --nav-text: #dcebe7;
+  --gold: #f2b84b;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --danger: #b42318;
+  --danger-dark: #8f1d14;
+  --danger-soft: #fdecea;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(18, 51, 47, 0.1), 0 4px 12px rgba(18, 51, 47, 0.06);
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* --------------------------------------------------------------------------
+   Reset and base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h2,
+h3 {
+  margin: 0 0 0.75rem;
+  line-height: 1.25;
+  color: var(--text);
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: 1.9rem;
 }
+
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+  margin-top: 1.75rem;
+  font-size: 1.35rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--primary);
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Top bar: main navigation and log out
+   -------------------------------------------------------------------------- */
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.85rem 2rem;
+  background: var(--nav-bg);
+  border-bottom: 4px solid var(--primary);
+}
+
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+header nav a {
+  padding: 0.45rem 0.95rem;
+  color: var(--nav-text);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 6px;
+}
+
+header nav a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+header nav a.active {
+  color: #ffffff;
+  font-weight: 700;
+  border-bottom-color: var(--gold);
+}
+
+header form {
+  display: block;
+  max-width: none;
+}
+
+/* --------------------------------------------------------------------------
+   Page layout
+   -------------------------------------------------------------------------- */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+/* The login page is a section on its own, so it becomes a centered card */
+#root > section {
+  max-width: 420px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+#root > section h1 {
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 560px;
+}
+
+form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+  background: #fbfdfc;
+  border: 1px solid #bccbc4;
+  border-radius: 6px;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--primary);
+}
+
+/* Red outline once someone has typed something wrong (the browser checks required, min, etc.) */
+input:user-invalid,
+select:user-invalid {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+button {
+  display: inline-block;
+  padding: 0.6rem 1.3rem;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+  text-align: center;
+  background: var(--primary);
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+button:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Secondary (outline) buttons: Sign up, Cancel, Edit, table actions */
+button[value='signup'],
+form ~ button,
+dl ~ button:first-of-type,
+td button,
+[role='dialog'] button[type='button'] {
+  color: var(--primary-dark);
+  background: transparent;
+  border-color: var(--primary);
+}
+
+button[value='signup']:hover,
+form ~ button:hover,
+dl ~ button:first-of-type:hover,
+td button:hover,
+[role='dialog'] button[type='button']:hover {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* Destructive buttons: every Delete */
+dl ~ button:last-of-type,
+td button:nth-child(2),
+td button[aria-label^='Delete'] {
+  color: var(--danger);
+  background: transparent;
+  border-color: var(--danger);
+}
+
+dl ~ button:last-of-type:hover,
+td button:nth-child(2):hover,
+td button[aria-label^='Delete']:hover {
+  color: #ffffff;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Small buttons inside tables */
+td button {
+  padding: 0.25rem 0.7rem;
+  margin-right: 0.4rem;
+  font-size: 0.85rem;
+}
+
+/* The Log out button in the top bar */
+header button {
+  padding: 0.4rem 1rem;
+  color: var(--nav-text);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+header button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #ffffff;
+}
+
+/* Spacing for the buttons that sit under a table, a list or a detail card */
+main > button,
+dl ~ button {
+  margin: 0 0.5rem 0.5rem 0;
+}
+
+main > button:first-of-type {
+  margin-top: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Tables (expenses, income, budget categories, summary bar)
+   -------------------------------------------------------------------------- */
+table {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+  box-shadow: var(--shadow);
+}
+
+th,
+td {
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #f7faf8;
+}
+
+tbody tr:hover {
+  background: #f7faf8;
+}
+
+tfoot th,
+tfoot td {
+  font-weight: 700;
+  background: var(--primary-soft);
+}
+
+/* The summary bar (Income / Spent / Remaining / % Saved) */
+table[aria-label='Summary'] {
+  margin-top: 1.5rem;
+  border-top: 4px solid var(--primary);
+}
+
+table[aria-label='Summary'] td {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard: category progress rows
+   -------------------------------------------------------------------------- */
+main > ul {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+main > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+main > ul > li:last-child {
+  border-bottom: none;
+}
+
+main > ul > li label {
+  min-width: 9rem;
+}
+
+progress {
+  flex: 1;
+  min-width: 8rem;
+  height: 0.8rem;
+  accent-color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   Detail pages (expense detail, income detail)
+   -------------------------------------------------------------------------- */
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 2rem;
+  margin: 0 0 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+dt {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+dd {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Add / edit modal (the markup comes with its own fixed, centered layout)
+   -------------------------------------------------------------------------- */
+[role='dialog'] {
+  padding: 1rem;
+  background: rgba(18, 51, 47, 0.55);
+}
+
+[role='dialog'] > div {
+  width: min(420px, 100%);
+  max-height: 90vh;
+  padding: 1.5rem;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  /* the component sets a white inline border, which would be invisible here */
+  border: 1px solid var(--border) !important;
+}
+
+[role='dialog'] h2 {
+  margin-top: 0;
+}
+
+[role='dialog'] form {
+  max-width: none;
+  margin-bottom: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Loading and error messages
+   -------------------------------------------------------------------------- */
+[role='alert'] {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  color: var(--danger);
+  font-weight: 500;
+  background: var(--danger-soft);
+  border-left: 4px solid var(--danger);
+  border-radius: 6px;
+}
+
+[role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+}
+
+[role='status']::before {
+  content: '';
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 3px solid var(--primary-soft);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
-p {
-  margin: 0;
+
+/* --------------------------------------------------------------------------
+   Small screens
+   -------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.75rem 1rem;
+  }
+
+  main {
+    padding: 1rem 1rem 2rem;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+  }
+
+  /* wide tables scroll sideways instead of squeezing */
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  dl {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  dd {
+    margin-bottom: 0.6rem;
+  }
+
+  #root > section {
+    margin: 1.5rem 1rem;
+    padding: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role='status']::before {
+    animation: none;
+  }
+
+  * {
+    transition: none !important;
+  }
 }
